@@ -46,3 +46,94 @@
   --input: #d9d5ca;
   --ring: var(--color-floresta-600);
 }
+/* ------------------------------------------------------------------
+   Transições entre telas (View Transitions API)
+
+   O React Router chama document.startViewTransition() ao navegar com
+   `viewTransition`. O navegador tira um "print" da tela antiga e da nova
+   e anima entre elas usando os pseudo-elementos ::view-transition-*.
+   Cada elemento com `view-transition-name` é animado separadamente:
+     pagina       → o <main>: desliza para o lado conforme a direção
+     cabecalho    → fica parado (não pisca)
+     menu         → idem, o menu de abas
+     aba-ativa    → o marcador da aba desliza até a aba nova
+     foto-trilha  → a foto do card cresce até virar a capa da trilha
+   A direção (avancar/voltar) vem de <html data-direcao>, ver transicao.js.
+   ------------------------------------------------------------------ */
+
+/* O Basecoat liga scroll-behavior: smooth no <html>. Com isso, a volta ao
+   topo (ou a restauração da rolagem no "voltar") acontece animada DEPOIS que
+   a transição já capturou a tela nova, e a página dá um salto no fim. */
+html {
+  scroll-behavior: auto;
+}
+
+@keyframes sair-para-esquerda { to { opacity: 0; transform: translateX(-3rem); } }
+@keyframes sair-para-direita { to { opacity: 0; transform: translateX(3rem); } }
+@keyframes entrar-pela-direita { from { opacity: 0; transform: translateX(3rem); } }
+@keyframes entrar-pela-esquerda { from { opacity: 0; transform: translateX(-3rem); } }
+
+/* Fundo (rodapé etc.): só um fade rápido */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* Conteúdo da tela */
+::view-transition-old(pagina) {
+  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both sair-para-esquerda;
+}
+::view-transition-new(pagina) {
+  animation: 300ms cubic-bezier(0, 0, 0.2, 1) 90ms both entrar-pela-direita;
+}
+:root[data-direcao='voltar']::view-transition-old(pagina) {
+  animation-name: sair-para-direita;
+}
+:root[data-direcao='voltar']::view-transition-new(pagina) {
+  animation-name: entrar-pela-esquerda;
+}
+/* As telas têm alturas diferentes: não anima o tamanho do bloco */
+::view-transition-group(pagina) {
+  animation: none;
+}
+
+/* Cabeçalho e menu trocam na hora, sem fade */
+::view-transition-group(cabecalho),
+::view-transition-group(menu),
+::view-transition-new(cabecalho),
+::view-transition-new(menu) {
+  animation: none;
+}
+::view-transition-old(cabecalho),
+::view-transition-old(menu) {
+  display: none;
+}
+
+/* Marcador da aba ativa desliza; multiply deixa o texto da aba visível por baixo */
+::view-transition-group(aba-ativa) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  mix-blend-mode: multiply;
+}
+
+/* Foto do card → capa da trilha (e de volta) */
+::view-transition-group(foto-trilha) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(foto-trilha),
+::view-transition-new(foto-trilha) {
+  /* as fotos têm proporções diferentes: corta em vez de esticar */
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+/* Quem pede menos movimento no sistema operacional não vê animação */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
