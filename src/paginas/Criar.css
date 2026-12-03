@@ -1,0 +1,73 @@
+/* formulário à esquerda e prévia da trilha à direita no desktop */
+.criar {
+  display: grid;
+  /* minmax(0, ...) impede que o nome longo de uma trilha no select alargue a coluna */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 56rem;
+  margin-inline: auto;
+
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
+
+.criar-formulario {
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding: 1.5rem;
+  }
+}
+
+.criar-linha {
+  display: grid;
+  gap: 1.25rem;
+
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* cartão com a trilha escolhida; só no desktop, onde sobra espaço */
+.criar-previa {
+  display: none;
+  align-self: start;
+  position: sticky;
+  top: 6rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--floresta-900);
+  color: white;
+  box-shadow: var(--sombra);
+
+  @media (width >= 64rem) {
+    display: block;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  > div {
+    padding: 1.25rem;
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .sobretitulo {
+    font-size: 0.75rem;
+    color: var(--brasa-300);
+  }
+}
+
+.criar-previa-nome {
+  margin-block: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: white;
+}

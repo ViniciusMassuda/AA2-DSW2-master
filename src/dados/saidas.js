@@ -1,4 +1,4 @@
-// Saídas em grupo de exemplo (mock) enquanto o backend não existe.
+// Dados de exemplo, usados enquanto o app não tem backend
 
 export const SAIDAS = [
   {

@@ -1,0 +1,94 @@
+/* Animações da troca de telas (View Transitions API).
+
+   Na troca de tela o navegador guarda uma imagem da tela antiga e anima até
+   a nova. Cada elemento com view-transition-name é animado à parte:
+
+   pagina       o <main>, que desliza para o lado
+   cabecalho    fica parado
+   menu         fica parado
+   aba-ativa    o marcador da aba, que desliza até a aba nova
+   foto-trilha  a foto do card, que cresce até virar a capa da trilha
+
+   O lado do deslize vem do atributo data-direcao do <html> (ver transicao.js). */
+
+@keyframes sair-para-esquerda {
+  to { opacity: 0; transform: translateX(-3rem); }
+}
+
+@keyframes sair-para-direita {
+  to { opacity: 0; transform: translateX(3rem); }
+}
+
+@keyframes entrar-pela-direita {
+  from { opacity: 0; transform: translateX(3rem); }
+}
+
+@keyframes entrar-pela-esquerda {
+  from { opacity: 0; transform: translateX(-3rem); }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-old(pagina) {
+  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both sair-para-esquerda;
+}
+
+::view-transition-new(pagina) {
+  animation: 300ms cubic-bezier(0, 0, 0.2, 1) 90ms both entrar-pela-direita;
+}
+
+:root[data-direcao='voltar']::view-transition-old(pagina) {
+  animation-name: sair-para-direita;
+}
+
+:root[data-direcao='voltar']::view-transition-new(pagina) {
+  animation-name: entrar-pela-esquerda;
+}
+
+/* as telas têm alturas diferentes, então o tamanho não é animado */
+::view-transition-group(pagina) {
+  animation: none;
+}
+
+::view-transition-group(cabecalho),
+::view-transition-group(menu),
+::view-transition-new(cabecalho),
+::view-transition-new(menu) {
+  animation: none;
+}
+
+::view-transition-old(cabecalho),
+::view-transition-old(menu) {
+  display: none;
+}
+
+/* multiply deixa o nome da aba visível por baixo do marcador */
+::view-transition-group(aba-ativa) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  mix-blend-mode: multiply;
+}
+
+::view-transition-group(foto-trilha) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* a foto do card e a capa têm proporções diferentes: corta em vez de esticar */
+::view-transition-old(foto-trilha),
+::view-transition-new(foto-trilha) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

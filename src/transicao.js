@@ -1,19 +1,12 @@
-// Transições entre telas
-//
-// O React Router chama a View Transitions API do navegador
-// (document.startViewTransition) quando um <Link> ou navigate() recebe
-// `viewTransition`. As animações em si estão em index.css.
-//
-// Aqui só decidimos a DIREÇÃO do deslize: ao ir para uma aba que fica à
-// direita no menu, a tela nova entra pela direita; ao voltar, pela esquerda.
-// A direção vai num atributo do <html> (data-direcao) que o CSS lê.
+// Decide para que lado a tela desliza na troca de páginas. O valor vai no
+// atributo data-direcao do <html>, que o transicoes.css usa.
 
-export const ORDEM_DAS_ABAS = ['/', '/saidas', '/criar', '/perfil'];
+const ORDEM_DAS_ABAS = ['/', '/saidas', '/criar', '/perfil'];
 
 function posicao(caminho) {
-  const i = ORDEM_DAS_ABAS.indexOf(caminho.split('?')[0]);
-  // Telas internas (ex.: /trilhas/3) ficam "à frente" da aba Explorar
-  return i === -1 ? 0.5 : i;
+  const indice = ORDEM_DAS_ABAS.indexOf(caminho.split('?')[0]);
+  // telas internas, como /trilhas/3, ficam logo depois de Explorar
+  return indice === -1 ? 0.5 : indice;
 }
 
 export function calcularDirecao(de, para) {
@@ -24,8 +17,8 @@ export function marcarDirecao(direcao) {
   document.documentElement.dataset.direcao = direcao;
 }
 
-// Botões voltar/avançar do navegador: o React Router guarda a posição de cada
-// entrada no histórico (history.state.idx). Se a posição diminuiu, é "voltar".
+// Nos botões voltar/avançar do navegador, a direção vem da posição no
+// histórico, que o React Router guarda em history.state.idx
 let indiceAnterior = window.history.state?.idx ?? 0;
 
 export function registrarIndiceHistorico() {

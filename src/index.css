@@ -1,139 +1,232 @@
 @import "tailwindcss";
-/* Basecoat: componentes do shadcn/ui em HTML + Tailwind puro (sem React).
-   Usamos as classes .btn, .card, .badge, .field, .avatar etc. */
 @import "basecoat-css";
+@import "./transicoes.css";
 
-/* Identidade visual do TrilhaBR: fonte, cores e animação de entrada.
-   Todo o resto é feito com as classes do Tailwind direto no HTML. */
+/* Estilos globais e peças usadas em mais de uma tela. O estilo de cada
+   componente ou página fica num .css ao lado do .jsx dele. */
+
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-
-  --color-floresta-50: #eef6ee;
-  --color-floresta-600: #2e7d32;
-  --color-floresta-700: #256628;
-  --color-floresta-800: #1b5e20;
-  --color-floresta-900: #123f16;
-
-  --color-brasa-300: #ffab91;
-  --color-brasa-600: #f4511e;
-  --color-brasa-700: #d84315;
-
-  --color-terra-700: #6d4c41;
-  --color-areia: #f6f5f0;
-
-  --animate-surgir: surgir 0.7s ease-out both;
-  @keyframes surgir {
-    from { opacity: 0; transform: translateY(1rem); }
-  }
 }
 
-/* Tokens do shadcn/ui com as cores do TrilhaBR (Basecoat lê essas variáveis) */
 :root {
+  --floresta-50: #eef6ee;
+  --floresta-600: #2e7d32;
+  --floresta-700: #256628;
+  --floresta-800: #1b5e20;
+  --floresta-900: #123f16;
+  --brasa-300: #ffab91;
+  --brasa-600: #f4511e;
+  --brasa-700: #d84315;
+  --terra-700: #6d4c41;
+  --areia: #f6f5f0;
+
+  --sombra-leve: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sombra: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --sombra-forte: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* variáveis que o Basecoat usa nos componentes dele */
   --radius: 0.875rem;
-  --background: var(--color-areia);
+  --background: var(--areia);
   --foreground: #1c1917;
   --card: #ffffff;
   --card-foreground: #1c1917;
-  --primary: var(--color-floresta-700);
+  --primary: var(--floresta-700);
   --primary-foreground: #ffffff;
-  --secondary: var(--color-floresta-50);
-  --secondary-foreground: var(--color-floresta-800);
+  --secondary: var(--floresta-50);
+  --secondary-foreground: var(--floresta-800);
   --muted: #eeece5;
   --muted-foreground: #66615a;
-  --accent: var(--color-floresta-50);
-  --accent-foreground: var(--color-floresta-800);
+  --accent: var(--floresta-50);
+  --accent-foreground: var(--floresta-800);
   --border: #e5e2d9;
   --input: #d9d5ca;
-  --ring: var(--color-floresta-600);
+  --ring: var(--floresta-600);
 }
-/* ------------------------------------------------------------------
-   Transições entre telas (View Transitions API)
 
-   O React Router chama document.startViewTransition() ao navegar com
-   `viewTransition`. O navegador tira um "print" da tela antiga e da nova
-   e anima entre elas usando os pseudo-elementos ::view-transition-*.
-   Cada elemento com `view-transition-name` é animado separadamente:
-     pagina       → o <main>: desliza para o lado conforme a direção
-     cabecalho    → fica parado (não pisca)
-     menu         → idem, o menu de abas
-     aba-ativa    → o marcador da aba desliza até a aba nova
-     foto-trilha  → a foto do card cresce até virar a capa da trilha
-   A direção (avancar/voltar) vem de <html data-direcao>, ver transicao.js.
-   ------------------------------------------------------------------ */
-
-/* O Basecoat liga scroll-behavior: smooth no <html>. Com isso, a volta ao
-   topo (ou a restauração da rolagem no "voltar") acontece animada DEPOIS que
-   a transição já capturou a tela nova, e a página dá um salto no fim. */
+/* O Basecoat liga a rolagem suave, que faz a página dar um salto
+   no fim das transições entre telas */
 html {
   scroll-behavior: auto;
 }
 
-@keyframes sair-para-esquerda { to { opacity: 0; transform: translateX(-3rem); } }
-@keyframes sair-para-direita { to { opacity: 0; transform: translateX(3rem); } }
-@keyframes entrar-pela-direita { from { opacity: 0; transform: translateX(3rem); } }
-@keyframes entrar-pela-esquerda { from { opacity: 0; transform: translateX(-3rem); } }
-
-/* Fundo (rodapé etc.): só um fade rápido */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 200ms;
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Conteúdo da tela */
-::view-transition-old(pagina) {
-  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both sair-para-esquerda;
-}
-::view-transition-new(pagina) {
-  animation: 300ms cubic-bezier(0, 0, 0.2, 1) 90ms both entrar-pela-direita;
-}
-:root[data-direcao='voltar']::view-transition-old(pagina) {
-  animation-name: sair-para-direita;
-}
-:root[data-direcao='voltar']::view-transition-new(pagina) {
-  animation-name: entrar-pela-esquerda;
-}
-/* As telas têm alturas diferentes: não anima o tamanho do bloco */
-::view-transition-group(pagina) {
-  animation: none;
+/* Largura máxima do conteúdo, usada no cabeçalho, nas telas e no rodapé */
+.conteudo {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 64rem) {
+    padding-inline: 1.5rem;
+  }
 }
 
-/* Cabeçalho e menu trocam na hora, sem fade */
-::view-transition-group(cabecalho),
-::view-transition-group(menu),
-::view-transition-new(cabecalho),
-::view-transition-new(menu) {
-  animation: none;
-}
-::view-transition-old(cabecalho),
-::view-transition-old(menu) {
-  display: none;
+.marca span {
+  color: var(--brasa-600);
 }
 
-/* Marcador da aba ativa desliza; multiply deixa o texto da aba visível por baixo */
-::view-transition-group(aba-ativa) {
-  animation-duration: 350ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  mix-blend-mode: multiply;
+/* Linha com ícone + texto */
+.com-icone {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
-/* Foto do card → capa da trilha (e de volta) */
-::view-transition-group(foto-trilha) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-::view-transition-old(foto-trilha),
-::view-transition-new(foto-trilha) {
-  /* as fotos têm proporções diferentes: corta em vez de esticar */
-  height: 100%;
-  object-fit: cover;
-  overflow: clip;
+/* Títulos */
+
+.sobretitulo {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brasa-700);
 }
 
-/* Quem pede menos movimento no sistema operacional não vê animação */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+.titulo-pagina {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+
+  @media (width >= 40rem) {
+    font-size: 2.25rem;
+  }
+}
+
+.titulo-secao {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+
+  @media (width >= 40rem) {
+    font-size: 1.875rem;
+  }
+}
+
+/* Topo das telas: sobretítulo, título e uma frase */
+.intro {
+  h1 {
+    margin-top: 0.25rem;
+  }
+
+  h1 + p {
+    margin-top: 0.25rem;
+    color: var(--muted-foreground);
+  }
+}
+
+/* Botões (complementam o .btn do Basecoat) */
+
+.btn[data-size='lg'] {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+}
+
+.btn-destaque {
+  background: var(--brasa-600);
+  box-shadow: var(--sombra-leve);
+
+  &:hover {
+    background: var(--brasa-700);
+  }
+}
+
+/* Botão translúcido para usar em cima de fotos */
+.btn-vidro {
+  border-color: rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.15);
+  color: white;
+  backdrop-filter: blur(12px);
+
+  &:hover {
+    background: rgb(255 255 255 / 0.25);
+    color: white;
+  }
+}
+
+/* Filtros em formato de pílula */
+
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* no celular a lista rola até a borda da tela */
+  margin-inline: -1rem;
+  padding: 0.25rem 1rem;
+
+  @media (width >= 48rem) {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  @media (width >= 64rem) {
+    flex-wrap: wrap;
+  }
+}
+
+.chip {
+  flex: none;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+
+  &:hover {
+    background: var(--secondary);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* Grades de cards */
+
+.grade-trilhas,
+.grade-saidas {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.grade-trilhas {
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.grade-saidas {
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Nota da trilha (estrela + número) */
+.nota {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 700;
+
+  svg {
+    fill: #fbbf24;
+    color: #fbbf24;
   }
 }
