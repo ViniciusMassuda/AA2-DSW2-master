@@ -1,4 +1,4 @@
-// Dados de exemplo (mock) enquanto o backend não existe.
+// Dados de exemplo, usados enquanto o app não tem backend
 
 export const TRILHAS = [
   {
@@ -14,6 +14,8 @@ export const TRILHAS = [
     nota: '4,6',
     imagem: 'cachoeira',
     temCachoeira: true,
+    descricao:
+      'Trilha sombreada pela mata ciliar que termina num poço de água cristalina. Tem trechos com pedras soltas e uma travessia de riacho, então vá de tênis com boa aderência.',
   },
   {
     id: 2,
@@ -28,6 +30,8 @@ export const TRILHAS = [
     nota: '4,8',
     imagem: 'lagoa',
     temCachoeira: false,
+    descricao:
+      'Volta plana e asfaltada ao redor da lagoa, com iluminação e bebedouros no caminho. Ótima para treinos leves no fim da tarde.',
   },
   {
     id: 3,
@@ -42,6 +46,8 @@ export const TRILHAS = [
     nota: '4,9',
     imagem: 'pico',
     temCachoeira: false,
+    descricao:
+      'Subida forte e constante até um dos picos mais bonitos da Mantiqueira. Os últimos 500 metros têm trechos de escalaminhada; leve bastante água.',
   },
   {
     id: 4,
@@ -56,6 +62,8 @@ export const TRILHAS = [
     nota: '4,7',
     imagem: 'mirante',
     temCachoeira: true,
+    descricao:
+      'Caminhada curta e tranquila até um mirante com vista para as cuestas. Boa opção para levar crianças e para ver o pôr do sol.',
   },
   {
     id: 5,
@@ -70,6 +78,8 @@ export const TRILHAS = [
     nota: '4,5',
     imagem: 'corrida',
     temCachoeira: false,
+    descricao:
+      'Percurso que contorna o campus por ruas internas e uma trilha de terra batida. Movimentado de manhã cedo, quando os grupos de corrida se encontram.',
   },
   {
     id: 6,
@@ -84,6 +94,8 @@ export const TRILHAS = [
     nota: '4,8',
     imagem: 'serra',
     temCachoeira: false,
+    descricao:
+      'Travessia longa pelo cerrado, com subidas curtas e muitos trechos expostos ao sol. Saia cedo e leve protetor solar e lanche.',
   },
 ];
 
@@ -99,15 +111,5 @@ export const FILTROS = [
 ];
 
 export function buscarTrilha(id) {
-  return TRILHAS.find((t) => t.id === Number(id));
+  return TRILHAS.find((trilha) => trilha.id === Number(id));
 }
-
-// Texto curto exibido na página de detalhes de cada trilha
-export const DESCRICOES = {
-  1: 'Trilha sombreada pela mata ciliar que termina num poço de água cristalina. Tem trechos com pedras soltas e uma travessia de riacho, então vá de tênis com boa aderência.',
-  2: 'Volta plana e asfaltada ao redor da lagoa, com iluminação e bebedouros no caminho. Ótima para treinos leves no fim da tarde.',
-  3: 'Subida forte e constante até um dos picos mais bonitos da Mantiqueira. Os últimos 500 metros têm trechos de escalaminhada; leve bastante água.',
-  4: 'Caminhada curta e tranquila até um mirante com vista para as cuestas. Boa opção para levar crianças e para ver o pôr do sol.',
-  5: 'Percurso que contorna o campus por ruas internas e uma trilha de terra batida. Movimentado de manhã cedo, quando os grupos de corrida se encontram.',
-  6: 'Travessia longa pelo cerrado, com subidas curtas e muitos trechos expostos ao sol. Saia cedo e leve protetor solar e lanche.',
-};

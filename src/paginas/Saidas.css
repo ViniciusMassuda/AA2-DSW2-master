@@ -1,0 +1,18 @@
+.saidas {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.saidas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.saidas-aviso {
+  border-color: color-mix(in srgb, var(--floresta-600) 30%, transparent);
+  background: var(--floresta-50);
+  color: var(--floresta-900);
+}
