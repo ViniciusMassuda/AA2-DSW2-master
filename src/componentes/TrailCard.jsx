@@ -1,13 +1,26 @@
 import { Star, MapPin, Route, TrendingUp, Clock } from 'lucide-react';
+import { useViewTransitionState } from 'react-router';
+import LinkTransicao from './LinkTransicao';
 
 export default function TrailCard({ trilha }) {
+  const destino = `/trilhas/${trilha.id}`;
+  // true enquanto a tela está indo para (ou voltando de) os detalhes desta trilha.
+  // Só nesse momento a foto ganha o nome da transição, para "voar" até o topo
+  // da tela de detalhes; as fotos dos outros cards deslizam junto com a página.
+  const emTransicao = useViewTransitionState(destino);
+
   return (
-    <article className="card pt-0 transition duration-300 hover:-translate-y-1 hover:shadow-xl group">
+    <LinkTransicao
+      to={destino}
+      direcao="avancar"
+      className="card pt-0 transition duration-300 hover:-translate-y-1 hover:shadow-xl group focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
       <div className="relative overflow-hidden bg-muted aspect-[16/10]">
         <img
           className="size-full object-cover"
           src={`/img/${trilha.imagem}-720.webp`}
           alt={trilha.nome}
+          style={{ viewTransitionName: emTransicao ? 'foto-trilha' : 'none' }}
         />
         <span className="badge absolute top-3 left-3 z-10 bg-black/55 text-white">
           {trilha.tipo}
@@ -53,6 +66,6 @@ export default function TrailCard({ trilha }) {
           </div>
         </dl>
       </section>
-    </article>
+    </LinkTransicao>
   );
 }

@@ -6,18 +6,46 @@ Projeto da disciplina **Desenvolvimento de Software para Web 2** (DC - UFSCar, 0
 
 ## Fase atual: AA2 — (React)
 
-Migração da interface inicial da AA1 para uma aplicação React com Vite, mantendo o design system original e adicionando interatividade com estado (`useState`), props e componentização.
+Migração da interface inicial da AA1 para uma aplicação React com Vite, mantendo o design system original e adicionando interatividade com estado (`useState`), props, componentização e navegação entre telas com transições animadas.
 
 | Arquivo / Componente | Descrição |
 |---|---|
 | `index.html` | Ponto de entrada HTML da SPA (carrega a fonte Manrope e a `<div id="root">`) |
-| `src/main.jsx` | Inicialização do React e importação dos estilos globais |
-| `src/App.jsx` | Componente principal: cabeçalho, hero com busca em tempo real, filtros dinâmicos, grade de trilhas, banner de saídas e rodapé |
-| `src/TrailCard.jsx` | Componente reutilizável que renderiza cada card de trilha ou percurso a partir de `props` |
-| `src/index.css` | Configuração do Tailwind CSS v4, Basecoat CSS e tokens de cores do TrilhaBR |
+| `src/main.jsx` | Inicialização do React e definição das rotas (React Router) |
+| `src/App.jsx` | Layout comum: cabeçalho, menu de abas, `<Outlet />` com a tela atual e rodapé |
+| `src/paginas/Explorar.jsx` | Tela inicial: hero com busca em tempo real, filtros, grade de trilhas e banner de saídas |
+| `src/paginas/Trilha.jsx` | Detalhes de uma trilha (`/trilhas/:id`) e as saídas marcadas nela |
+| `src/paginas/Saidas.jsx` | Lista de saídas em grupo com filtros e botão de participar |
+| `src/paginas/Criar.jsx` | Formulário para marcar uma saída (ainda sem backend: a saída criada vai para a lista via `state` da navegação) |
+| `src/paginas/Perfil.jsx` | Perfil com números, próximas saídas e trilhas favoritas |
+| `src/paginas/NaoEncontrada.jsx` | Página 404 |
+| `src/componentes/TrailCard.jsx` | Card de trilha ou percurso (leva para os detalhes) |
+| `src/componentes/CardSaida.jsx` | Card de saída em grupo |
+| `src/componentes/LinkTransicao.jsx` | `<Link>` que navega com transição e define a direção do deslize |
+| `src/transicao.js` | Lógica da direção das transições (avançar/voltar) |
+| `src/dados/` | Dados de exemplo (mock) de trilhas e saídas, até termos o backend |
+| `src/index.css` | Tailwind CSS v4, Basecoat CSS, tokens de cores e animações das transições |
+
+## Navegação e transições entre telas
+
+| Rota | Tela |
+|---|---|
+| `/` | Explorar |
+| `/saidas` | Saídas |
+| `/criar` | Criar saída (aceita `?trilha=ID` para já vir com a trilha escolhida) |
+| `/perfil` | Perfil |
+| `/trilhas/:id` | Detalhes da trilha |
+
+As rotas usam o **React Router** (`createBrowserRouter`), e as transições usam a **View Transitions API** do navegador (`document.startViewTransition`), que o React Router chama quando um link tem `viewTransition`:
+
+- **Troca de aba**: a tela atual sai deslizando e a nova entra pelo lado da aba escolhida (direita se a aba está à direita no menu, esquerda se está à esquerda). Cabeçalho e menu ficam parados e o marcador da aba ativa desliza até a aba nova.
+- **Card → detalhes**: a foto do card cresce até virar a capa da página da trilha, e faz o caminho inverso ao voltar.
+- **Botões voltar/avançar do navegador**: também animam, com a direção certa (comparando a posição no histórico).
+- As animações ficam em `src/index.css` (pseudo-elementos `::view-transition-*`). Quem ativa "reduzir movimento" no sistema não vê animação, e navegadores sem suporte simplesmente trocam de tela sem animar.
 
 ## Design e Stack
 
+- **React Router**: navegação entre telas sem recarregar a página, com layout compartilhado e restauração da rolagem.
 - **React + Vite**: interface componentizada com JSX, passagem de dados via `props`, renderização de listas com `.filter()` e `.map()`, e gerenciamento de estado local (`useState`) para os filtros e a barra de busca.
 - **Basecoat CSS + Tailwind CSS v4**: mantivemos o [Basecoat](https://basecoatui.com) e as variáveis de tema (`--primary`, `--ring`, `--radius`, `--brasa-*`, `--floresta-*`, `--terra-*`) configuradas em `src/index.css`, preservando os estilos de botões (`.btn`), cards (`.card`), selos (`.badge`) e avatares (`.avatar`).
 - **Paleta e Ícones**: verde floresta (primária), laranja brasa (chamadas para ação) e areia (fundo), com fonte Manrope e ícones via `lucide-react`.
@@ -35,7 +63,7 @@ O estilo base continua focado no celular, acrescentando adaptações progressiva
 
 ## Como rodar
 
-1. Instale as dependências (baixa React, Vite, Tailwind CSS v4, Basecoat e Lucide):
+1. Instale as dependências (baixa React, React Router, Vite, Tailwind CSS v4, Basecoat e Lucide):
    ```bash
    npm install
    ```
