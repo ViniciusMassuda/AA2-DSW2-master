@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Send } from 'lucide-react';
-import { TRILHAS, buscarTrilha } from '../dados/trilhas';
+import { Send, LoaderCircle, CircleAlert } from 'lucide-react';
+import { useDados, EU } from '../dados';
+import { criarSaida } from '../api';
 import { marcarDirecao } from '../transicao';
 import './Criar.css';
 
@@ -17,33 +18,45 @@ function formatarData(dataIso) {
 
 export default function Criar() {
   const navigate = useNavigate();
+  const { trilhas, buscarTrilha, adicionarSaida } = useDados();
 
   // /criar?trilha=3 já abre com a trilha escolhida
   const [params] = useSearchParams();
-  const trilhaInicial = buscarTrilha(params.get('trilha')) ?? TRILHAS[0];
+  const trilhaInicial = buscarTrilha(params.get('trilha')) ?? trilhas[0];
   const [trilhaId, setTrilhaId] = useState(trilhaInicial.id);
   const trilha = buscarTrilha(trilhaId);
 
-  function publicar(evento) {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState(null);
+
+  async function publicar(evento) {
     evento.preventDefault();
     const dados = new FormData(evento.currentTarget);
 
-    const novaSaida = {
-      id: Date.now(),
+    // o id quem cria é o servidor
+    const saida = {
       trilhaId: trilha.id,
       titulo: dados.get('titulo') || `Saída para ${trilha.nome}`,
       data: formatarData(dados.get('data')),
       hora: dados.get('hora'),
       encontro: dados.get('encontro'),
-      organizador: 'Pedro Vinicius',
+      organizador: EU.nome,
       vagas: Number(dados.get('vagas')),
-      participantes: ['PV'],
+      participantes: [EU.sigla],
       carona: dados.has('carona'),
     };
 
-    // sem backend ainda, a saída vai para a lista junto com a navegação
-    marcarDirecao('voltar');
-    navigate('/saidas', { state: { novaSaida }, viewTransition: true });
+    setEnviando(true);
+    setErro(null);
+    try {
+      const novaSaida = await criarSaida(saida); // POST /api/saidas
+      adicionarSaida(novaSaida);
+      marcarDirecao('voltar');
+      navigate('/saidas', { state: { novaSaida }, viewTransition: true });
+    } catch (falha) {
+      setErro(falha.message);
+      setEnviando(false);
+    }
   }
 
   return (
@@ -59,7 +72,7 @@ export default function Criar() {
           <div className="field">
             <label htmlFor="trilha">Trilha ou percurso</label>
             <select id="trilha" value={trilhaId} onChange={(e) => setTrilhaId(Number(e.target.value))}>
-              {TRILHAS.map((opcao) => (
+              {trilhas.map((opcao) => (
                 <option key={opcao.id} value={opcao.id}>
                   {opcao.nome} ({opcao.distancia})
                 </option>
@@ -113,9 +126,17 @@ export default function Criar() {
             <label htmlFor="carona">Tenho vaga no carro para dar carona</label>
           </div>
 
-          <button type="submit" className="btn btn-destaque" data-size="lg">
-            <Send size={16} />
-            Publicar saída
+          {erro && (
+            <div className="alert" data-variant="destructive" role="alert">
+              <CircleAlert />
+              <h2>Não deu para publicar</h2>
+              <section>{erro}</section>
+            </div>
+          )}
+
+          <button type="submit" className="btn btn-destaque" data-size="lg" disabled={enviando}>
+            {enviando ? <LoaderCircle size={16} className="girando" /> : <Send size={16} />}
+            {enviando ? 'Publicando...' : 'Publicar saída'}
           </button>
         </form>
       </div>

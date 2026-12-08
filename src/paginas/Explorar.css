@@ -175,6 +175,7 @@
 
 .explorar-titulo {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
@@ -271,4 +272,16 @@
   @media (width >= 40rem) {
     flex-direction: row;
   }
+}
+
+.explorar-titulo .explorar-erro {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--destructive);
+}
+
+.explorar-vazio {
+  padding-block: 3rem;
+  text-align: center;
+  color: var(--muted-foreground);
 }

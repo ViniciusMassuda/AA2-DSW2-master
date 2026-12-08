@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Mountain, Search, SlidersHorizontal, Navigation, ArrowRight, Plus } from 'lucide-react';
+import { Mountain, Search, SlidersHorizontal, Navigation, ArrowRight, Plus, LocateFixed } from 'lucide-react';
 import CardTrilha from '../componentes/CardTrilha';
 import LinkTransicao from '../componentes/LinkTransicao';
-import { TRILHAS, FILTROS } from '../dados/trilhas';
+import { useDados } from '../dados';
+import { pedirLocalizacao, distanciaKm } from '../localizacao';
 import './Explorar.css';
+
+const FILTROS = ['Todas', 'Trilhas', 'Corridas', 'Fácil', 'Moderada', 'Difícil', 'Até 5 km', 'Com cachoeira'];
 
 function passaNoFiltro(trilha, filtro) {
   switch (filtro) {
@@ -28,10 +31,29 @@ function passaNaBusca(trilha, busca) {
 }
 
 export default function Explorar() {
+  const { trilhas: todas, saidas, posicao, setPosicao } = useDados();
   const [filtro, setFiltro] = useState('Todas');
   const [busca, setBusca] = useState('');
+  const [localizando, setLocalizando] = useState(false);
+  const [erroLocalizacao, setErroLocalizacao] = useState(null);
 
-  const trilhas = TRILHAS.filter((trilha) => passaNaBusca(trilha, busca) && passaNoFiltro(trilha, filtro));
+  // não é estado: é recalculado a cada renderização a partir dos estados acima
+  const trilhas = todas
+    .filter((trilha) => passaNaBusca(trilha, busca) && passaNoFiltro(trilha, filtro))
+    .toSorted((a, b) => distanciaKm(posicao, a) - distanciaKm(posicao, b));
+
+  // Geolocalização: o navegador pergunta se a pessoa libera a localização
+  async function usarMinhaLocalizacao() {
+    setLocalizando(true);
+    setErroLocalizacao(null);
+    try {
+      setPosicao(await pedirLocalizacao());
+    } catch (falha) {
+      setErroLocalizacao(falha.message);
+    } finally {
+      setLocalizando(false);
+    }
+  }
 
   return (
     <>
@@ -98,12 +120,23 @@ export default function Explorar() {
           <h2 className="titulo-secao">Perto de você</h2>
           <p className="com-icone">
             <Navigation size={14} />
-            São Carlos e região
+            {posicao.origem === 'gps' ? 'Pela sua localização atual' : 'A partir do centro de São Carlos'}
           </p>
+          {erroLocalizacao && (
+            <p className="explorar-erro" role="alert">
+              {erroLocalizacao}
+            </p>
+          )}
         </div>
-        <button type="button" className="btn" data-variant="ghost">
-          Ver mapa
-          <ArrowRight size={16} />
+        <button
+          type="button"
+          className="btn"
+          data-variant="ghost"
+          disabled={localizando}
+          onClick={usarMinhaLocalizacao}
+        >
+          <LocateFixed size={16} />
+          {localizando ? 'Localizando...' : 'Usar minha localização'}
         </button>
       </div>
 
@@ -112,6 +145,10 @@ export default function Explorar() {
           <CardTrilha key={trilha.id} trilha={trilha} />
         ))}
       </section>
+
+      {trilhas.length === 0 && (
+        <p className="explorar-vazio">Nenhuma trilha encontrada com essa busca e esse filtro.</p>
+      )}
 
       <section className="banner-saidas">
         <img
@@ -124,7 +161,7 @@ export default function Explorar() {
 
         <div className="banner-saidas-texto">
           <p className="sobretitulo">Saídas em grupo</p>
-          <h2>Não vá sozinho. 14 saídas marcadas nesta semana.</h2>
+          <h2>Não vá sozinho. Já são {saidas.length} saídas marcadas.</h2>
           <p>Encontre gente no seu ritmo e combine carona, horário e ponto de encontro.</p>
         </div>
 
