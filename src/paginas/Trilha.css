@@ -1,5 +1,17 @@
+.trilha-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .trilha-voltar {
   margin-left: -0.75rem;
+}
+
+.trilha-favoritar[aria-pressed='true'] {
+  border-color: var(--brasa-300);
+  color: var(--brasa-700);
 }
 
 .trilha-capa {

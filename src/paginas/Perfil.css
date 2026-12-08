@@ -97,3 +97,7 @@
 .perfil-secao {
   margin-block: 2.5rem 1rem;
 }
+
+.perfil-vazio {
+  color: var(--muted-foreground);
+}

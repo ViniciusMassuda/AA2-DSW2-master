@@ -3,23 +3,24 @@ import { useLocation } from 'react-router';
 import { Plus, CircleCheck } from 'lucide-react';
 import CardSaida from '../componentes/CardSaida';
 import LinkTransicao from '../componentes/LinkTransicao';
-import { SAIDAS } from '../dados/saidas';
+import { useDados, EU } from '../dados';
 import './Saidas.css';
 
 const FILTROS = ['Todas', 'Com carona', 'Organizadas por mim'];
 
 function passaNoFiltro(saida, filtro) {
   if (filtro === 'Com carona') return saida.carona;
-  if (filtro === 'Organizadas por mim') return saida.organizador === 'Pedro Vinicius';
+  if (filtro === 'Organizadas por mim') return saida.organizador === EU.nome;
   return true;
 }
 
 export default function Saidas() {
+  const { saidas: todas } = useDados();
   const [filtro, setFiltro] = useState('Todas');
 
-  // a tela Criar manda a saída nova junto com a navegação (ainda não há backend)
+  // a tela Criar manda a saída recém-criada junto com a navegação, só para
+  // mostrar o aviso; a lista em si já veio atualizada do App
   const novaSaida = useLocation().state?.novaSaida;
-  const todas = novaSaida ? [novaSaida, ...SAIDAS] : SAIDAS;
   const saidas = todas.filter((saida) => passaNoFiltro(saida, filtro));
 
   return (

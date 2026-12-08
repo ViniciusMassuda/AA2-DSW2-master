@@ -204,3 +204,36 @@
     }
   }
 }
+
+/* Telas de "carregando" e de erro, enquanto os dados do backend não chegam */
+
+.estado-tela {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding-block: 6rem;
+  text-align: center;
+  color: var(--muted-foreground);
+
+  > svg {
+    color: var(--primary);
+  }
+
+  h1 {
+    color: var(--foreground);
+  }
+}
+
+.girando {
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}

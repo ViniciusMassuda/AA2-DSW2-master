@@ -1,11 +1,11 @@
 import { useLocation, useNavigate, useParams, useViewTransitionState } from 'react-router';
-import { ArrowLeft, Star, MapPin, CalendarDays, Plus } from 'lucide-react';
+import { ArrowLeft, Star, MapPin, CalendarDays, Plus, Heart } from 'lucide-react';
 import LinkTransicao from '../componentes/LinkTransicao';
 import CardSaida from '../componentes/CardSaida';
 import Medidas from '../componentes/Medidas';
 import NaoEncontrada from './NaoEncontrada';
-import { buscarTrilha } from '../dados/trilhas';
-import { SAIDAS } from '../dados/saidas';
+import { useDados } from '../dados';
+import { distanciaKm, formatarDistancia } from '../localizacao';
 import { marcarDirecao } from '../transicao';
 import './Trilha.css';
 
@@ -13,6 +13,7 @@ export default function Trilha() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { buscarTrilha, saidas: todasAsSaidas, favoritas, alternarFavorita, posicao } = useDados();
 
   // a capa só recebe a foto que "voa" do card quando a outra tela tem os cards
   const transicaoComExplorar = useViewTransitionState('/');
@@ -21,7 +22,8 @@ export default function Trilha() {
   const trilha = buscarTrilha(id);
   if (!trilha) return <NaoEncontrada />;
 
-  const saidas = SAIDAS.filter((saida) => saida.trilhaId === trilha.id);
+  const saidas = todasAsSaidas.filter((saida) => saida.trilhaId === trilha.id);
+  const favorita = favoritas.includes(trilha.id);
   const nomeDaTransicao = transicaoComExplorar || transicaoComPerfil ? 'foto-trilha' : 'none';
 
   function voltar() {
@@ -36,10 +38,22 @@ export default function Trilha() {
 
   return (
     <article>
-      <button type="button" className="btn trilha-voltar" data-variant="ghost" onClick={voltar}>
-        <ArrowLeft size={16} />
-        Voltar
-      </button>
+      <div className="trilha-topo">
+        <button type="button" className="btn trilha-voltar" data-variant="ghost" onClick={voltar}>
+          <ArrowLeft size={16} />
+          Voltar
+        </button>
+        <button
+          type="button"
+          className="btn trilha-favoritar"
+          data-variant="outline"
+          aria-pressed={favorita}
+          onClick={() => alternarFavorita(trilha.id)}
+        >
+          <Heart size={16} fill={favorita ? 'currentColor' : 'none'} />
+          {favorita ? 'Favorita' : 'Favoritar'}
+        </button>
+      </div>
 
       <div className="trilha-capa">
         <img
@@ -67,7 +81,7 @@ export default function Trilha() {
           <h1 className="titulo-pagina">{trilha.nome}</h1>
           <p className="trilha-cidade com-icone">
             <MapPin size={16} />
-            {trilha.cidade}
+            {trilha.cidade} · {formatarDistancia(distanciaKm(posicao, trilha))}
           </p>
 
           <Medidas trilha={trilha} className="trilha-medidas" />
